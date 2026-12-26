@@ -3,30 +3,40 @@
 Full documentation for **Letters Clinic**, a full-stack **MERN** (MongoDB, Express.js, React 19, Node.js) telemedicine platform connecting patients, verified doctors, and platform administrators in one role-based clinical workspace.
 
 ## Documentation Contents
-- **[PRD.md](./PRD.md)** — Product Requirements Document
-- **[DESIGN.md](./DESIGN.md)** — Design system and UI guidelines
 - **[code0_readme.md](./code0_readme.md)** — AI-assisted review & development log (Code0)
 - **[report.pdf](./report.pdf)** — Project report
-- **[screenshots/](./screenshots/)** — Application UI screenshots
+- **[Application_screenshots/](./Application_screenshots/)** — Application UI screenshots
+- **[Code0_application/](./Code0_application/)** — Code0 review & validation screenshots
 
 ---
 
 ## Screenshots
 
 ### Landing Page
-![Letters Clinic Landing Page](./screenshots/landing-page.png)
+![Letters Clinic Landing Page](./Application_screenshots/landing-page.png)
+
+### Login Page
+![Login Page](./Application_screenshots/login-page.png)
+
+### Registration Page
+![Registration Page](./Application_screenshots/register-page.png)
 
 ### Patient Dashboard
-![Patient Dashboard](./screenshots/patient-dashboard.png)
+![Patient Dashboard](./Application_screenshots/patient-dashboard.png)
 
 ### Admin Dashboard
-![Admin Dashboard](./screenshots/admin-dashboard.png)
+![Admin Dashboard](./Application_screenshots/admin-dashboard.png)
 
 ### Admin — Doctor Verifications
-![Admin Doctor Verifications](./screenshots/admin-verifications.png)
+![Admin Doctor Verifications](./Application_screenshots/admin-verifications.png)
 
 ### Admin — Activity Logs
-![Admin Activity Logs](./screenshots/admin-activity-logs.png)
+![Admin Activity Logs](./Application_screenshots/admin-activity-logs.png)
+
+### Code0 Development & Review Screenshots
+![Code0 Architecture Trace](./Code0_application/code0-architecture.png)
+![Code0 Booking Review](./Code0_application/code0-booking-review.png)
+![Code0 Slot Validator Enhancement](./Code0_application/code0-slot-validator.png)
 
 ---
 
@@ -71,13 +81,12 @@ Patients frequently struggle to determine which medical specialist to consult fo
 
 ```text
 mernapplication/
-├── docs/                   # All documentation, reports & screenshots
-│   ├── README.md           # Full documentation (this file)
-│   ├── PRD.md              # Product Requirements Document
-│   ├── DESIGN.md           # Design system & UI spec
-│   ├── code0_readme.md     # Code0 development & review log
-│   ├── report.pdf          # Project report
-│   └── screenshots/        # App screenshots
+├── docs/                       # All documentation, reports & screenshots
+│   ├── README.md               # Full documentation (this file)
+│   ├── code0_readme.md         # Code0 development & review log
+│   ├── report.pdf              # Project report
+│   ├── Application_screenshots/ # App UI screenshots
+│   └── Code0_application/      # Code0 workflow screenshots
 ├── api/                    # Vercel serverless entrypoint
 ├── backend/
 │   ├── src/

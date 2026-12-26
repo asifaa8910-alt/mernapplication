@@ -18,11 +18,24 @@ export default function DoctorSlots({
         <form onSubmit={handleAddSlot}>
           <div className="input-group">
             <label className="label">Consultation Date</label>
-            <input type="date" className="input" value={slotDate} onChange={(e) => setSlotDate(e.target.value)} required />
+            <input
+              type="date"
+              className="input"
+              min={new Date().toISOString().split("T")[0]}
+              value={slotDate}
+              onChange={(e) => setSlotDate(e.target.value)}
+              required
+            />
           </div>
           <div className="input-group" style={{ marginBottom: "24px" }}>
-            <label className="label">Consultation Time</label>
-            <input type="text" className="input" value={slotTime} onChange={(e) => setSlotTime(e.target.value)} placeholder="e.g. 09:30 AM" required />
+            <label className="label">Consultation Time (24-hour)</label>
+            <input
+              type="time"
+              className="input"
+              value={slotTime}
+              onChange={(e) => setSlotTime(e.target.value)}
+              required
+            />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: "100%", padding: "12px" }}>
             <Plus size={16} />

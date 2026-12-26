@@ -407,4 +407,30 @@ describe("API Integration Tests: Routing, Auth, RBAC, Validation & Error Handlin
     });
     assert.equal(appRes.status, 400);
   });
+
+  test("Doctor slot creation rejects past dates, invalid calendar dates, and non-24h times", async () => {
+    const doctor = { _id: new mongoose.Types.ObjectId(), name: "Dr. Vance", email: "d@clinic.com", role: "doctor" };
+    const authHeader = makeAuthHeader(doctor);
+
+    const pastRes = await fetch(`${baseUrl}/api/doctor/slots`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authHeader },
+      body: JSON.stringify({ date: "2020-01-01", time: "10:30" })
+    });
+    assert.equal(pastRes.status, 400);
+
+    const invalidDateRes = await fetch(`${baseUrl}/api/doctor/slots`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authHeader },
+      body: JSON.stringify({ date: "2027-02-31", time: "10:30" })
+    });
+    assert.equal(invalidDateRes.status, 400);
+
+    const badTimeRes = await fetch(`${baseUrl}/api/doctor/slots`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authHeader },
+      body: JSON.stringify({ date: "2027-05-10", time: "09:30 AM" })
+    });
+    assert.equal(badTimeRes.status, 400);
+  });
 });

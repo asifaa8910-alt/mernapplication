@@ -46,8 +46,8 @@ export default function DoctorDashboard() {
   const [profileBio, setProfileBio] = useState("");
 
   // Slots Form State
-  const [slotDate, setSlotDate] = useState("2026-07-09");
-  const [slotTime, setSlotTime] = useState("09:00 AM");
+  const [slotDate, setSlotDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [slotTime, setSlotTime] = useState("09:00");
 
   // Prescription Generator Form State
   const [prescriptionForm, setPrescriptionForm] = useState(null);

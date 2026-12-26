@@ -41,10 +41,7 @@ export const symptomTriageValidator = [
   body("severity").isIn(["Low", "Medium", "Severe"]).withMessage("Invalid severity")
 ];
 
-export const slotValidator = [
-  body("date").trim().notEmpty().withMessage("Date is required"),
-  body("time").trim().notEmpty().withMessage("Time is required")
-];
+export { slotValidator } from "./slotValidator.js";
 
 export const appointmentBookValidator = [
   body("doctorId").isMongoId().withMessage("Invalid doctorId"),
