@@ -1,12 +1,38 @@
-# Letters Clinic
+# Letters Clinic — Documentation
 
-A full-stack **MERN** (MongoDB, Express.js, React 19, Node.js) telemedicine platform connecting patients, verified doctors, and platform administrators in one role-based clinical workspace.
+Full documentation for **Letters Clinic**, a full-stack **MERN** (MongoDB, Express.js, React 19, Node.js) telemedicine platform connecting patients, verified doctors, and platform administrators in one role-based clinical workspace.
+
+## Documentation Contents
+- **[PRD.md](./PRD.md)** — Product Requirements Document
+- **[DESIGN.md](./DESIGN.md)** — Design system and UI guidelines
+- **[code0_readme.md](./code0_readme.md)** — AI-assisted review & development log (Code0)
+- **[report.pdf](./report.pdf)** — Project report
+- **[screenshots/](./screenshots/)** — Application UI screenshots
+
+---
+
+## Screenshots
+
+### Landing Page
+![Letters Clinic Landing Page](./screenshots/landing-page.png)
+
+### Patient Dashboard
+![Patient Dashboard](./screenshots/patient-dashboard.png)
+
+### Admin Dashboard
+![Admin Dashboard](./screenshots/admin-dashboard.png)
+
+### Admin — Doctor Verifications
+![Admin Doctor Verifications](./screenshots/admin-verifications.png)
+
+### Admin — Activity Logs
+![Admin Activity Logs](./screenshots/admin-activity-logs.png)
 
 ---
 
 ## Problem Statement
 
-Patients frequently struggle to determine which medical specialist to consult for their symptoms, find verified practitioners, book appointments cleanly, and keep prescriptions and medication reminders organized. **Letters Clinic** solves this by unifying symptom triage, a verified doctor marketplace, atomic appointment scheduling, consultation modals, digital prescriptions, medication reminders, and doctor license verification into a single web application.
+Patients frequently struggle to determine which medical specialist to consult for their symptoms, find verified practitioners, book appointments cleanly, and keep prescriptions and medication reminders organized. **Letters Clinic** unifies symptom triage, a verified doctor marketplace, atomic appointment scheduling, consultation modals, digital prescriptions, medication reminders, and doctor license verification into a single web application.
 
 ---
 
@@ -41,16 +67,23 @@ Patients frequently struggle to determine which medical specialist to consult fo
 
 ---
 
-## Architecture
+## Project Structure
 
 ```text
-letter_clinic-main/
-├── api/                    # Vercel serverless entrypoint (optional all-in-one deploy)
+mernapplication/
+├── docs/                   # All documentation, reports & screenshots
+│   ├── README.md           # Full documentation (this file)
+│   ├── PRD.md              # Product Requirements Document
+│   ├── DESIGN.md           # Design system & UI spec
+│   ├── code0_readme.md     # Code0 development & review log
+│   ├── report.pdf          # Project report
+│   └── screenshots/        # App screenshots
+├── api/                    # Vercel serverless entrypoint
 ├── backend/
 │   ├── src/
 │   │   ├── app.js          # Express app setup, security middleware, /api/health, error handlers
 │   │   ├── server.js       # Server bootstrap, DB connection, initial seed
-│   │   ├── controllers/    # HTTP request/response handlers (asyncHandler + consistent JSON)
+│   │   ├── controllers/    # HTTP handlers (asyncHandler + consistent JSON)
 │   │   ├── database/       # Mongoose connection & seed script
 │   │   ├── middleware/     # JWT auth/RBAC & express-validator middleware
 │   │   ├── models/         # 12 Mongoose schemas
@@ -66,6 +99,7 @@ letter_clinic-main/
 │       ├── features/       # Landing, Auth, Patient, Doctor, Admin dashboards
 │       └── services/       # Native fetch API client
 ├── docker-compose.yml
+├── Jenkinsfile
 ├── render.yaml
 └── vercel.json
 ```
@@ -116,8 +150,6 @@ letter_clinic-main/
 - MongoDB (local service on `27017` or a MongoDB Atlas cluster URI)
 
 ### 1. Environment Variables
-Copy the example templates and fill in your values:
-
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
@@ -135,7 +167,6 @@ Key frontend variables (`frontend/.env`):
 - `VITE_API_URL=http://localhost:5050/api` *(defaults to `http://localhost:5050/api` locally and `/api` on non-localhost origins)*
 
 ### 2. Install & Run
-
 ```bash
 # Backend (port 5050)
 cd backend && npm install && npm run dev
@@ -145,7 +176,6 @@ cd frontend && npm install && npm run dev
 ```
 
 Or run both services with Docker Compose:
-
 ```bash
 docker compose up -d --build
 ```
