@@ -50,8 +50,7 @@ letter_clinic-main/
 │   ├── src/
 │   │   ├── app.js          # Express app setup, security middleware, /api/health, error handlers
 │   │   ├── server.js       # Server bootstrap, DB connection, initial seed
-│   │   ├── constants/      # Role and status enums
-│   │   ├── controllers/    # HTTP request/response handlers (consistent JSON & status codes)
+│   │   ├── controllers/    # HTTP request/response handlers (asyncHandler + consistent JSON)
 │   │   ├── database/       # Mongoose connection & seed script
 │   │   ├── middleware/     # JWT auth/RBAC & express-validator middleware
 │   │   ├── models/         # 12 Mongoose schemas
@@ -175,7 +174,7 @@ cd frontend && npm run lint && npm run build
 
 - **Rule-based AI Triage & Assistant:** Symptom evaluation and the floating chatbot use deterministic keyword rules rather than an external LLM or clinically certified diagnostic engine. Output is for demonstration only, not medical advice.
 - **Simulated Video Consultation Room:** `VideoConsultationModal` opens local camera/microphone controls and a call timer, but does not include a live WebRTC signaling/TURN server for peer-to-peer remote video streaming.
-- **No File Upload Backend:** Doctor license/degree verification accepts text metadata only (`license`, `degree`). Document/PDF storage is not wired up yet (`multer` in `backend/package.json` and `axios` in `frontend/package.json` are currently unused).
+- **No File Upload Backend:** Doctor license/degree verification accepts text metadata only (`license`, `degree`). Document/PDF storage is not wired up yet.
 - **MongoDB Atlas Network Access:** When connecting to Atlas from a dynamic IP, the host IP (or `0.0.0.0/0` for development) must be whitelisted in Atlas Network Access. Local fallback (`host.docker.internal` / `127.0.0.1`) is enabled only in non-production environments (unless `ALLOW_DB_FALLBACK=true`).
 - **No Rate Limiting or Email Verification:** Auth endpoints do not yet include rate limiting (`express-rate-limit`), email verification, or password-reset email flows.
 - **Free-Tier Deployment Behavior:** On Render's free tier, the backend service sleeps after inactivity and may take 30–60 seconds on the first request.

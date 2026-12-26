@@ -7,6 +7,7 @@ import { Slot } from "../models/slot.model.js";
 import { Review } from "../models/review.model.js";
 import { ActivityLog } from "../models/activityLog.model.js";
 import { AppError } from "../utils/AppError.js";
+import { recalculateDoctorRating } from "./doctor.service.js";
 
 export const getVerifications = async () => {
   return await DoctorVerification.find({});
@@ -294,25 +295,6 @@ export const deleteReviewByAdmin = async (id) => {
   
   const docId = review.doctorId;
   await Review.findByIdAndDelete(id);
-
-  const reviews = await Review.find({ doctorId: docId });
-  if (reviews.length > 0) {
-    const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-    await Doctor.findOneAndUpdate(
-      { userId: docId },
-      {
-        rating: Number(avg.toFixed(1)),
-        reviewsCount: reviews.length
-      }
-    );
-  } else {
-    await Doctor.findOneAndUpdate(
-      { userId: docId },
-      {
-        rating: 5.0,
-        reviewsCount: 0
-      }
-    );
-  }
+  await recalculateDoctorRating(docId);
 };
 

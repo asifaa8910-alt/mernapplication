@@ -30,11 +30,16 @@ export const getDoctors = async (filters = {}) => {
   });
 };
 
-export const getDoctorByUserId = async (userId) => {
-  const doc = await Doctor.findOne({ userId }).populate("userId", "email");
-  if (!doc) return null;
-  const obj = doc.toObject();
-  return { ...obj, email: obj.userId?.email || "" };
+export const recalculateDoctorRating = async (doctorUserId) => {
+  const reviews = await Review.find({ doctorId: doctorUserId });
+  const rating = reviews.length > 0
+    ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
+    : 5.0;
+
+  await Doctor.findOneAndUpdate(
+    { userId: doctorUserId },
+    { rating, reviewsCount: reviews.length }
+  );
 };
 
 export const updateDoctorProfile = async (userId, data) => {
@@ -121,16 +126,7 @@ export const addReview = async (doctorId, patientId, patientName, rating, commen
     date: new Date().toISOString().split("T")[0]
   });
 
-  const reviews = await Review.find({ doctorId });
-  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-
-  await Doctor.findOneAndUpdate(
-    { userId: doctorId },
-    {
-      rating: Number(avg.toFixed(1)),
-      reviewsCount: reviews.length
-    }
-  );
+  await recalculateDoctorRating(doctorId);
 
   await ActivityLog.create({
     timestamp: new Date().toLocaleString(),
@@ -158,16 +154,7 @@ export const updateReview = async (id, patientId, patientName, rating, comment) 
   if (comment !== undefined) review.comment = comment;
   await review.save();
 
-  const reviews = await Review.find({ doctorId: review.doctorId });
-  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-
-  await Doctor.findOneAndUpdate(
-    { userId: review.doctorId },
-    {
-      rating: Number(avg.toFixed(1)),
-      reviewsCount: reviews.length
-    }
-  );
+  await recalculateDoctorRating(review.doctorId);
 
   return review;
 };
@@ -181,26 +168,7 @@ export const deleteReview = async (id, patientId, patientName) => {
 
   const docId = review.doctorId;
   await Review.deleteOne({ _id: id });
-
-  const reviews = await Review.find({ doctorId: docId });
-  if (reviews.length > 0) {
-    const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-    await Doctor.findOneAndUpdate(
-      { userId: docId },
-      {
-        rating: Number(avg.toFixed(1)),
-        reviewsCount: reviews.length
-      }
-    );
-  } else {
-    await Doctor.findOneAndUpdate(
-      { userId: docId },
-      {
-        rating: 5.0,
-        reviewsCount: 0
-      }
-    );
-  }
+  await recalculateDoctorRating(docId);
 };
 
 // Prescriptions with IDOR Protection
