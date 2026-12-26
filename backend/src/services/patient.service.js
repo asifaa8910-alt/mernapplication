@@ -1,0 +1,210 @@
+import { User } from "../models/user.model.js";
+import { Patient } from "../models/patient.model.js";
+import { SymptomReport } from "../models/symptomReport.model.js";
+import { ActivityLog } from "../models/activityLog.model.js";
+import { Reminder } from "../models/reminder.model.js";
+import { Appointment } from "../models/appointment.model.js";
+import { AppError } from "../utils/AppError.js";
+
+// AI Triage Rules
+const SYMPTOM_RULES = [
+  {
+    keywords: ["chest", "heart", "palpitation", "breathing", "tightness", "cardiac"],
+    specialty: "Cardiology",
+    urgency: "High",
+    confidence: "92%",
+    conditions: ["Angina", "Arrhythmia", "Stress-induced palpitations"]
+  },
+  {
+    keywords: ["headache", "migraine", "dizzy", "numbness", "seizure", "stroke", "tremor"],
+    specialty: "Neurology",
+    urgency: "Medium",
+    confidence: "88%",
+    conditions: ["Migraine Headaches", "Tension Headaches", "Peripheral Neuropathy"]
+  },
+  {
+    keywords: ["rash", "acne", "skin", "itch", "mole", "spot", "burn", "eczema"],
+    specialty: "Dermatology",
+    urgency: "Low",
+    confidence: "95%",
+    conditions: ["Contact Dermatitis", "Atopic Eczema", "Acne Vulgaris"]
+  },
+  {
+    keywords: ["sad", "depressed", "anxious", "panic", "sleep", "hallucination", "stress", "mood"],
+    specialty: "Psychiatry",
+    urgency: "Medium",
+    confidence: "85%",
+    conditions: ["Generalized Anxiety", "Major Depressive Episode", "Insomnia"]
+  },
+  {
+    keywords: ["fever", "cough", "flu", "sore throat", "cold", "body ache", "fatigue"],
+    specialty: "General Medicine",
+    childSpecialty: "Pediatrics",
+    urgency: "Medium",
+    confidence: "78%",
+    conditions: ["Viral Influenza", "Acute Pharyngitis", "Common Cold"]
+  }
+];
+
+export const evaluateSymptomRule = (age, symptomsText, severity) => {
+  const textLower = String(symptomsText || "").toLowerCase();
+  const numericAge = Number(age);
+  let match = null;
+
+  for (const rule of SYMPTOM_RULES) {
+    if (rule.keywords.some((k) => textLower.includes(k))) {
+      const specialty =
+        rule.childSpecialty && !Number.isNaN(numericAge) && numericAge < 18
+          ? rule.childSpecialty
+          : rule.specialty;
+      match = {
+        specialty,
+        urgency: rule.urgency,
+        confidence: rule.confidence,
+        conditions: rule.conditions
+      };
+      break;
+    }
+  }
+
+  if (!match) {
+    match = {
+      specialty: "General Medicine",
+      urgency: severity === "Severe" ? "High" : "Low",
+      confidence: "65%",
+      conditions: ["General Fatigue / Weakness", "Atypical Symptom Presentation"]
+    };
+  }
+
+  return match;
+};
+
+export const analyzeSymptoms = async (userId, age, gender, symptomsText, duration, severity) => {
+  const match = evaluateSymptomRule(age, symptomsText, severity);
+
+  const report = await SymptomReport.create({
+    userId,
+    date: new Date().toISOString().split("T")[0],
+    age,
+    gender,
+    symptoms: symptomsText,
+    duration,
+    severity,
+    suggestedSpecialist: match.specialty,
+    urgencyLevel: match.urgency,
+    possibleConditions: match.conditions,
+    confidenceScore: match.confidence
+  });
+
+  return report;
+};
+
+export const updatePatientProfile = async (userId, name, email, password, phone, bloodGroup, medicalHistory) => {
+  const emailUser = await User.findOne({ email });
+  if (emailUser && emailUser._id.toString() !== userId.toString()) {
+    throw new AppError("Email already registered by another account", 409);
+  }
+
+  const user = await User.findById(userId);
+  if (!user) throw new AppError("Patient credentials not found", 404);
+
+  user.name = name;
+  user.email = email;
+  if (password) {
+    user.password = password;
+  }
+  await user.save();
+
+  await Patient.findOneAndUpdate(
+    { userId },
+    {
+      name,
+      email,
+      phone: phone || "",
+      bloodGroup: bloodGroup || "O+",
+      medicalHistory: medicalHistory || "None reported"
+    },
+    { upsert: true, new: true }
+  );
+
+  await ActivityLog.create({
+    timestamp: new Date().toLocaleString(),
+    action: "Patient Profile Updated",
+    details: `Patient ${name} updated profile details.`
+  });
+
+  return user;
+};
+
+// Triage History
+export const getSymptomReports = async (userId) => {
+  return await SymptomReport.find({ userId }).sort({ createdAt: -1 });
+};
+
+export const getSymptomReportById = async (id, userId) => {
+  return await SymptomReport.findOne({ _id: id, userId });
+};
+
+export const deleteSymptomReport = async (id, userId) => {
+  return await SymptomReport.deleteOne({ _id: id, userId });
+};
+
+// Reminders with First-Class Fields & IDOR Protection
+export const getReminders = async (userId) => {
+  return await Reminder.find({ userId }).sort({ createdAt: -1 });
+};
+
+export const createReminder = async (userId, medicineName, dosage, frequency, time) => {
+  return await Reminder.create({
+    userId,
+    medicineName,
+    dosage,
+    frequency,
+    type: "medicine",
+    time,
+    message: `${medicineName} (${dosage}) - ${frequency}`,
+    active: true
+  });
+};
+
+export const toggleReminder = async (id, userId) => {
+  const reminder = await Reminder.findOne({ _id: id, userId });
+  if (!reminder) throw new AppError("Reminder not found or unauthorized", 404);
+  reminder.active = !reminder.active;
+  await reminder.save();
+  return reminder;
+};
+
+export const deleteReminder = async (id, userId) => {
+  return await Reminder.deleteOne({ _id: id, userId });
+};
+
+export const updateReminder = async (reminderId, userId, updateFields) => {
+  const reminder = await Reminder.findOne({ _id: reminderId, userId });
+  if (!reminder) {
+    throw new AppError("Reminder not found or unauthorized", 404);
+  }
+
+  if (updateFields.medicineName !== undefined) reminder.medicineName = updateFields.medicineName;
+  if (updateFields.dosage !== undefined) reminder.dosage = updateFields.dosage;
+  if (updateFields.frequency !== undefined) reminder.frequency = updateFields.frequency;
+  if (updateFields.time !== undefined) reminder.time = updateFields.time;
+
+  reminder.message = `${reminder.medicineName} (${reminder.dosage}) - ${reminder.frequency}`;
+  await reminder.save();
+  return reminder;
+};
+
+export const getPatientStats = async (userId) => {
+  const upcomingAppointments = await Appointment.countDocuments({ patientId: userId, status: "Booked" });
+  const completedAppointments = await Appointment.countDocuments({ patientId: userId, status: "Completed" });
+  const activeReminders = await Reminder.countDocuments({ userId, active: true });
+  const totalSymptomReports = await SymptomReport.countDocuments({ userId });
+
+  return {
+    upcomingAppointments,
+    completedAppointments,
+    activeReminders,
+    totalSymptomReports
+  };
+};
